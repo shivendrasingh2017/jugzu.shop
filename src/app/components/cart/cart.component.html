@@ -1,0 +1,80 @@
+<div class="cart-container">
+      <h1>Shopping Cart</h1>
+
+      <div *ngIf="cartItems.length > 0" class="cart-content">
+        <div class="cart-items">
+          <div *ngFor="let item of cartItems" class="cart-item">
+            <div class="item-image item-clickable" (click)="checkout()" title="Proceed to checkout">
+              <img [src]="getImageUrl(item.product.images[0])" [alt]="item.product.name">
+            </div>
+            <div class="item-details">
+              <div class="item-summary item-clickable" (click)="checkout()" title="Proceed to checkout">
+                <h3>{{ item.product.name }}</h3>
+                <p class="item-description">{{ item.product.description }}</p>
+                <p class="item-price">₹{{ item.product.price }}</p>
+              </div>
+            </div>
+            <div class="item-quantity">
+              <label>Qty:</label>
+              <div class="qty-control">
+                <button (click)="decreaseQuantity(item.product.id)" [disabled]="item.quantity === 1">-</button>
+                <input type="number" [(ngModel)]="item.quantity" (change)="updateQuantity(item.product.id, item.quantity)">
+                <button (click)="increaseQuantity(item.product.id)">+</button>
+              </div>
+            </div>
+            <div class="item-total">
+              <p class="total-price">₹{{ item.product.price * item.quantity }}</p>
+            </div>
+            <button (click)="removeFromCart(item.product.id)" class="remove-btn">🗑️ Remove</button>
+          </div>
+        </div>
+
+        <div class="cart-summary">
+          <h2>Order Summary</h2>
+
+          <div class="summary-item">
+            <span>Subtotal:</span>
+            <span>₹{{ subtotal }}</span>
+          </div>
+
+          <div class="summary-item">
+            <span>Shipping :</span>
+            <span>₹{{ shipping }}</span>
+          </div>
+
+          <div class="summary-item">
+            <span>Tax GST (18%):</span>
+            <span>₹{{ tax }}</span>
+          </div>
+
+          <div class="summary-item">
+            <span>Product offer savings:</span>
+            <span>{{ formatOffer(productOffer) }}</span>
+          </div>
+
+          <div class="summary-item highlight">
+            <span>Smart checkout offer:</span>
+            <span>{{ formatOffer(checkoutOffer) }}</span>
+          </div>
+
+          <div class="summary-item total">
+            <span>Total Payable:</span>
+            <span>₹{{ subtotal }}</span>
+          </div>
+
+          <div class="summary-note" style="margin-top: 0.5rem; font-size: 0.92rem;">
+            Actual order value with fees: ₹{{ total }}. Offer impact: ₹{{ checkoutOffer }}.
+          </div>
+
+          <button (click)="checkout()" class="checkout-btn">Proceed to Checkout</button>
+          <a routerLink="/products" class="continue-shopping">Continue Shopping</a>
+        </div>
+      </div>
+
+      <div *ngIf="cartItems.length === 0" class="empty-cart">
+        <div class="empty-icon">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Add some products to get started!</p>
+        <a routerLink="/products" class="start-shopping">Start Shopping</a>
+      </div>
+    </div>

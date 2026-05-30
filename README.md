@@ -1,52 +1,114 @@
-# Jugnu
+# Jugzu Store - E-Commerce Website 🛍️
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.13.
+Welcome to **Jugzu Store**, a fully functional e-commerce website built with Angular 19. This platform features a complete shopping experience with dynamic products, categories, multiple payment options, and an admin panel.
 
-## Development server
+## 🎨 Features
 
-To start a local development server, run:
+### Customer Features
+- **Product Catalog**: Browse products with dynamic categories and filtering
+- **Product Search & Filtering**: Search by name, filter by category, sort by price and rating
+- **Shopping Cart**: Add/remove items, update quantities, persistent cart storage
+- **Mobile Login**: Secure authentication using 10-digit mobile numbers
+- **Delivery Address Management**: Save multiple delivery addresses
+- **Checkout Process**: Complete checkout flow with delivery date selection
+- **Multiple Payment Options**:
+  - 💳 Cash on Delivery (COD)
+  - 🔵 Google Pay
+  - 📱 PhonePe
+  - 🟠 Paytm
+- **Order Tracking**: View order status and delivery information
+- **User Profile**: Manage personal information and saved addresses
 
+### Admin Features
+- **Dashboard Overview**: View key metrics (products, categories, orders, revenue)
+- **Product Management**: Add, edit, delete products
+- **Category Management**: Create and manage product categories
+- **Order Management**: Track and update order statuses
+- **Payment Management**: Monitor payment statuses
+
+### Design Features
+- **Golden Theme**: Elegant golden color scheme (#D4AF37) with white text
+- **Responsive Design**: Fully responsive on mobile, tablet, and desktop
+- **Smooth Animations**: Hover effects and transitions throughout
+
+## 🛠️ Tech Stack
+
+- **Framework**: Angular 19.2
+- **Styling**: CSS3 with golden theme
+- **State Management**: RxJS Observables
+- **Storage**: Browser localStorage
+- **Components**: Modern Angular standalone components
+
+## 🚀 Quick Start
+
+### Development Server
 ```bash
-ng serve
+npm install
+npm start
 ```
+Navigate to `http://localhost:4200/`
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
+### Build for Production
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## 📱 How to Use
 
-## Running unit tests
+### As a Customer
+1. Browse products in the Shop section
+2. Use mobile number to login (any 10-digit number, e.g., 9999999999)
+3. Add products to cart
+4. Proceed to checkout
+5. Select delivery address and payment method
+6. Track your orders
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### As an Admin
+1. Visit `/admin` page
+2. Manage products, categories, and orders
+3. View dashboard statistics
 
-```bash
-ng test
+## 💳 Payment Methods
+
+- **Cash on Delivery**: Pay on delivery
+- **Google Pay**: Instant payment
+- **PhonePe**: Instant payment with cashback
+- **Paytm**: Secure UPI and wallet payments
+
+## 🎨 Theme Colors
+
+- Primary Gold: #D4AF37
+- Dark Gold: #C19A2D
+- Light Gold: #FFF9E6
+- Text: White on gold, Dark (#333) on light
+
+## 📦 Project Structure
+
+```
+src/app/
+├── models/           # Data models
+├── services/         # Business logic
+├── components/       # Customer pages
+├── admin/           # Admin panel
+└── shared/          # Shared components (navbar)
 ```
 
-## Running end-to-end tests
+## 🔒 Data Storage
 
-For end-to-end (e2e) testing, run:
+All data is stored in browser localStorage:
+- User profiles and authentication
+- Shopping cart items
+- Order history
+
+⚠️ Data is cleared when browser cache is cleared.
+
+## 📝 Sample Data
+
+**8 Sample Products** across 5 categories with realistic pricing and discounts.
+
+---
+
+**Built with ❤️ using Angular 19** 🚀
 
 ```bash
 ng e2e

@@ -1,0 +1,112 @@
+<div class="reviews-container">
+  <div class="reviews-header">
+    <h3>Customer Reviews</h3>
+    <div *ngIf="loadingPurchaseStatus && currentUser" class="loading-status">
+      <span>Loading...</span>
+    </div>
+    <div *ngIf="!loadingPurchaseStatus && currentUser">
+      <button *ngIf="userHasPurchased && !userHasReviewed" (click)="toggleReviewForm()" class="add-review-btn">
+        + Add Your Review
+      </button>
+      <button *ngIf="!userHasPurchased" disabled title="You must purchase this product to leave a review" class="add-review-btn disabled">
+        Purchase to Review
+      </button>
+      <button *ngIf="userHasReviewed" disabled title="You have already reviewed this product" class="add-review-btn disabled">
+        ✓ You Reviewed
+      </button>
+    </div>
+    <button *ngIf="!currentUser" disabled class="add-review-btn">
+      Login to Review
+    </button>
+  </div>
+
+  <div *ngIf="showReviewForm" class="review-form">
+    <h4>Write Your Review</h4>
+    
+    <div class="form-group">
+      <label>Rating</label>
+      <div class="rating-selector">
+        <button *ngFor="let star of getStarArray(5)" 
+          (click)="newReview.rating = star"
+          [class.active]="star <= newReview.rating"
+          class="star-btn">
+          ⭐
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" [(ngModel)]="newReview.title" placeholder="Brief title of your review" />
+    </div>
+
+    <div class="form-group">
+      <label>Comment</label>
+      <textarea [(ngModel)]="newReview.comment" placeholder="Write your detailed review..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Add Images or Videos (Optional)</label>
+      <input type="file" multiple accept="image/*,video/*" (change)="onFilesSelected($event)" />
+    </div>
+
+    <div *ngIf="filePreviewUrls.length > 0" class="file-previews">
+      <div *ngFor="let preview of filePreviewUrls; let i = index" class="preview-item">
+        <img *ngIf="preview.includes('data:image')" [src]="preview" alt="Preview" />
+        <video *ngIf="!preview.includes('data:image')" controls>
+          <source [src]="preview" />
+        </video>
+        <button (click)="removeFile(i)" class="remove-btn">✕</button>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button (click)="submitReview()" [disabled]="uploadingFiles" class="submit-btn">
+        {{ uploadingFiles ? 'Uploading...' : 'Submit Review' }}
+      </button>
+      <button (click)="resetReviewForm()" class="cancel-btn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="reviews-list">
+    <div *ngIf="reviews.length === 0" class="no-reviews">
+      No reviews yet. Be the first to review!
+    </div>
+
+    <div *ngFor="let review of reviews" class="review-item">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <img [src]="getImageUrl(review.userAvatar)" alt="User" class="avatar" />
+          <div>
+            <h5>{{ review.userName }}</h5>
+            <div class="rating">
+              <span *ngFor="let i of getStarArray(5)" [class.filled]="i <= review.rating">
+                ⭐
+              </span>
+              <span class="rating-text">({{ review.rating }}/5)</span>
+            </div>
+          </div>
+        </div>
+        <small class="review-date">{{ review.createdAt | date:'short' }}</small>
+      </div>
+
+      <h4 class="review-title">{{ review.title }}</h4>
+      <p class="review-comment">{{ review.comment }}</p>
+
+      <div *ngIf="review.images && review.images.length > 0" class="review-images">
+        <img *ngFor="let image of review.images" [src]="getImageUrl(image)" alt="Review image" />
+      </div>
+
+      <div *ngIf="review.videos && review.videos.length > 0" class="review-videos">
+        <video *ngFor="let video of review.videos" controls>
+          <source [src]="getImageUrl(video)" />
+        </video>
+      </div>
+
+      <div class="review-footer">
+        <span *ngIf="review.verified" class="verified-badge">✓ Verified Purchase</span>
+        <span class="helpful">👍 {{ review.helpful }} found helpful</span>
+      </div>
+    </div>
+  </div>
+</div>

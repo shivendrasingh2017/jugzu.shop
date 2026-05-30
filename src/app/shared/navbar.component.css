@@ -1,0 +1,272 @@
+.navbar {
+  background: linear-gradient(135deg, #F3F0FF 0%, #c3b4ff 100%);
+  padding: 0.75rem 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.navbar-brand {
+  flex-shrink: 0;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #180684;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.brand-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: white;
+  padding: 8px;
+}
+
+.navbar-search {
+  flex: 1;
+  min-width: 240px;
+  max-width: 520px;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #180684;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.search-input::placeholder {
+  color: #666;
+}
+
+.navbar-menu {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nav-item {
+  color: #180684;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: white;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+}
+
+.cart-icon-container {
+  position: relative;
+}
+
+.cart-icon {
+  font-size: 1.5rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: #180684;
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #FF6B6B;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.wishlist-icon-container {
+  position: relative;
+}
+
+.wishlist-icon {
+  font-size: 1.5rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: #180684;
+}
+
+.wishlist-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #FF6B6B;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.profile-wrapper {
+  position: relative;
+}
+
+.profile-toggle {
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0;
+  border-radius: 999px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar.initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #180684;
+  color: #F3F0FF;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.profile-dropdown {
+  position: absolute;
+  right: 0;
+  top: 60px;
+  width: 200px;
+  background: white;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+  border-radius: 16px;
+  padding: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 1100;
+}
+
+.dropdown-link,
+.dropdown-logout {
+  border: none;
+  background: transparent;
+  color: #180684;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dropdown-link:hover,
+.dropdown-logout:hover {
+  background: rgba(195, 180, 255, 0.18);
+}
+
+.dropdown-logout {
+  width: calc(100% - 2rem);
+}
+
+.login-btn {
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: white;
+  color: #180684;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.login-btn:hover {
+  transform: scale(1.02);
+  background: #f7f7ff;
+}
+
+@media (max-width: 900px) {
+  .navbar-container {
+    justify-content: center;
+  }
+
+  .navbar-search {
+    order: 3;
+    width: 100%;
+  }
+
+  .navbar-menu {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 680px) {
+  .navbar-container {
+    padding: 0.75rem;
+  }
+
+  .navbar-menu {
+    gap: 0.5rem;
+  }
+
+  .search-row {
+    flex-direction: column;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+}

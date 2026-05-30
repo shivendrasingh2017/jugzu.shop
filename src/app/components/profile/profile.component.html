@@ -1,0 +1,91 @@
+<ng-container *ngIf="user$ | async as user">
+  <div class="profile-container">
+    <h1>My Profile</h1>
+
+    <div class="profile-content">
+      <div class="profile-section profile-top">
+        <div class="profile-avatar-card">
+          <div class="avatar-preview">
+            <img *ngIf="avatarPreview; else placeholderAvatar" [src]="avatarPreview" alt="Profile Photo" />
+            <ng-template #placeholderAvatar>
+              <span>{{ user.name ? user.name.charAt(0).toUpperCase() : 'U' }}</span>
+            </ng-template>
+          </div>
+          <div class="avatar-actions">
+            <label class="upload-label">
+              <input type="file" accept="image/*" (change)="onAvatarSelected($event)" />
+              Choose Photo
+            </label>
+            <button class="save-btn" (click)="uploadAvatar()" [disabled]="!avatarFile">Upload Photo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h2>Personal Information</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Name</label>
+            <input type="text" [(ngModel)]="profileData.name" placeholder="Your Name" />
+          </div>
+          <div class="info-item">
+            <label>Mobile</label>
+            <input type="tel" [(ngModel)]="profileData.phoneNumber" placeholder="Phone Number" disabled />
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <input type="email" [(ngModel)]="profileData.email" placeholder="Your Email (Optional)" />
+          </div>
+        </div>
+        <button (click)="updateProfile()" class="save-btn">Update Profile</button>
+      </div>
+
+      <div class="profile-section">
+        <div class="section-header">
+          <h2>Delivery Addresses</h2>
+          <button (click)="showAddressForm = !showAddressForm" class="add-btn">+ Add Address</button>
+        </div>
+
+        <div *ngIf="showAddressForm" class="address-form">
+          <h3>Add New Address</h3>
+          <div class="form-grid">
+            <input type="text" [(ngModel)]="newAddress.fullName" placeholder="Full Name" />
+            <input type="tel" [(ngModel)]="newAddress.phoneNumber" placeholder="Phone Number" maxlength="10" />
+            <input type="text" [(ngModel)]="newAddress.street" placeholder="Street Address" />
+            <input type="text" [(ngModel)]="newAddress.city" placeholder="City" />
+            <input type="text" [(ngModel)]="newAddress.state" placeholder="State" />
+            <input type="text" [(ngModel)]="newAddress.pincode" placeholder="Pincode" maxlength="6" />
+          </div>
+          <div class="form-actions">
+            <button (click)="addNewAddress()" class="save-btn">Save Address</button>
+            <button (click)="showAddressForm = false" class="cancel-btn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="addresses-list">
+          <div *ngIf="user.addresses.length === 0; else addressList" class="no-addresses">
+            <p>No saved addresses yet. Add one to get started!</p>
+          </div>
+          <ng-template #addressList>
+            <div *ngFor="let address of user.addresses" class="address-card">
+              <div class="address-info">
+                <h4>{{ address.fullName }}</h4>
+                <p>{{ address.street }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                <p class="phone">📱 {{ address.phoneNumber }}</p>
+              </div>
+              <div class="address-actions">
+                <button (click)="deleteAddress(address.id!)" class="delete-btn">Delete</button>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h2>Account</h2>
+        <p class="account-text">Member since {{ user.createdAt | date:'MMM yyyy' }}</p>
+        <button (click)="logout()" class="logout-btn">Logout</button>
+      </div>
+    </div>
+  </div>
+</ng-container>

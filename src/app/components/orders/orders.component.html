@@ -1,0 +1,123 @@
+<div class="orders-container">
+      <h1>My Orders</h1>
+
+      <div *ngIf="orders.length > 0; else noOrders" class="orders-list">
+        <div *ngFor="let order of orders" class="order-card">
+          <div class="order-header">
+            <div class="order-info">
+              <h3>Order ID: {{ order.id }}</h3>
+              <p class="order-date">Ordered on {{ order.createdAt | date:'medium' }}</p>
+            </div>
+            <div class="order-status" [ngClass]="'status-' + order.status">
+              {{ order.status | uppercase }}
+            </div>
+          </div>
+
+          <div class="order-items">
+            <div *ngFor="let item of order.items" class="order-item">
+              <a [routerLink]="['/product', item.product.id]" class="order-item-link">
+                <img [src]="getImageUrl(item.product.images[0])" [alt]="item.product.name">
+                <div class="item-details">
+                  <p class="item-name">{{ item.product.name }}</p>
+                  <p class="item-qty">Quantity: {{ item.quantity }}</p>
+                </div>
+              </a>
+              <p class="item-price">₹{{ item.product.price * item.quantity }}</p>
+            </div>
+          </div>
+
+          <div class="order-details">
+            <div class="detail-row">
+              <span>Delivery Address:</span>
+              <span>{{ order.shippingAddress.street }}, {{ order.shippingAddress.city }}</span>
+            </div>
+            <div class="detail-row">
+              <span>Payment Method:</span>
+              <span>{{ order.paymentMethod.type }}</span>
+            </div>
+            <div class="detail-row" *ngIf="order.deliveryDate">
+              <span>Delivered on:</span>
+              <span>{{ order.deliveryDate | date:'medium' }}</span>
+            </div>
+          </div>
+
+          <div class="order-footer">
+            <div class="total-amount">
+              <span>Total Amount:</span>
+              <span class="amount">₹{{ order.total }}</span>
+            </div>
+            <div class="footer-actions">
+              <button class="view-details-btn" (click)="viewOrderDetails(order)">View Details</button>
+              <button class="track-btn" *ngIf="order.status !== 'pending' && order.status !== 'cancelled'" (click)="trackOrder(order)">Track Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="showOrderModal && selectedOrder" class="modal-overlay" (click)="closeOrderModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <h2>Order Details</h2>
+            <button class="close-btn" (click)="closeOrderModal()">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-row">
+              <span>Order ID:</span>
+              <span>{{ selectedOrder.id }}</span>
+            </div>
+            <div class="modal-row">
+              <span>Status:</span>
+              <span>{{ selectedOrder.status }}</span>
+            </div>
+            <div class="modal-row">
+              <span>Payment:</span>
+              <span>{{ getPaymentMethodLabel(selectedOrder) }} ({{ selectedOrder.paymentMethod.status }})</span>
+            </div>
+            <div class="modal-row" *ngIf="selectedOrder.shippingAddress">
+              <span>Delivery:</span>
+              <span>{{ selectedOrder.shippingAddress.street }}, {{ selectedOrder.shippingAddress.city }}, {{ selectedOrder.shippingAddress.state }} - {{ selectedOrder.shippingAddress.pincode }}</span>
+            </div>
+            <div class="modal-row">
+              <span>Total:</span>
+              <span>₹{{ selectedOrder.total }}</span>
+            </div>
+
+            <div *ngIf="showTracker && selectedOrder" class="order-tracker">
+              <h3>Track your order</h3>
+              <div class="tracker-steps">
+                <div *ngFor="let stage of orderStages; let idx = index" class="tracker-step" [class.completed]="isStageCompleted(stage.key)">
+                  <div class="step-marker">{{ idx + 1 }}</div>
+                  <div class="step-details">
+                    <p class="step-label">{{ stage.label }}</p>
+                    <span>{{ stage.key | titlecase }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="order-items-modal">
+              <h3>Items</h3>
+              <div *ngFor="let item of selectedOrder.items" class="modal-item">
+                <a [routerLink]="['/product', item.product.id]" class="product-link">
+                  <img [src]="getImageUrl(item.product.images[0])" [alt]="item.product.name">
+                </a>
+                <div>
+                  <p class="modal-item-name">{{ item.product.name }}</p>
+                  <p>Qty: {{ item.quantity }}</p>
+                  <p>₹{{ item.product.price * item.quantity }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="close-btn secondary" (click)="closeOrderModal()">Close</button>
+          </div>
+        </div>
+      </div>
+      <ng-template #noOrders>
+        <div class="no-orders">
+          <p>You haven't placed any orders yet.</p>
+          <a routerLink="/products" class="start-shopping">Start Shopping</a>
+        </div>
+      </ng-template>
+    </div>

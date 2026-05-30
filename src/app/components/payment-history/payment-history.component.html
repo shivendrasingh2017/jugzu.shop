@@ -1,0 +1,116 @@
+<div class="payment-history-container">
+  <h1>Payment History</h1>
+
+  @if (isLoading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading payment history...</p>
+    </div>
+  }
+
+  @if (!isLoading && noPayments) {
+    <div class="no-payments">
+      <div class="empty-icon">💳</div>
+      <h2>No Payments Yet</h2>
+      <p>You haven't made any payments yet. Start shopping to see your payment history here.</p>
+    </div>
+  }
+
+  @if (!isLoading && !noPayments) {
+    <div class="payment-table-wrapper">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Order ID</th>
+            <th>Amount</th>
+            <th>Payment Method</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of paymentHistory; track payment.id) {
+            <tr [class]="'status-' + payment.status">
+              <td class="date-col">
+                <span class="date-time">{{ formatDate(payment.createdAt) }}</span>
+              </td>
+              <td class="order-id-col">
+                <span class="order-id" (click)="copyToClipboard(payment.orderId)" title="Click to copy">
+                  {{ payment.orderId.substring(0, 8) }}...
+                </span>
+              </td>
+              <td class="amount-col">
+                <span class="amount">₹{{ payment.amount.toFixed(2) }}</span>
+              </td>
+              <td class="method-col">
+                <span class="method-badge">
+                  {{ getPaymentMethodIcon(payment.paymentMethod) }}
+                  {{ payment.paymentMethod | uppercase }}
+                </span>
+              </td>
+              <td class="status-col">
+                <span [class]="'badge ' + getStatusBadgeClass(payment.status)">
+                  {{ getStatusIcon(payment.status) }} {{ payment.status | uppercase }}
+                </span>
+              </td>
+              <td class="details-col">
+                <details>
+                  <summary>View Details</summary>
+                  <div class="details-content">
+                    @if (payment.razorpayPaymentId) {
+                      <p>
+                        <strong>Payment ID:</strong>
+                        <span class="copy-text" (click)="copyToClipboard(payment.razorpayPaymentId)">
+                          {{ payment.razorpayPaymentId }}
+                        </span>
+                      </p>
+                    }
+                    @if (payment.manualPaymentId) {
+                      <p>
+                        <strong>QR Payment ID:</strong>
+                        <span class="copy-text" (click)="copyToClipboard(payment.manualPaymentId)">
+                          {{ payment.manualPaymentId }}
+                        </span>
+                      </p>
+                    }
+                    @if (payment.manualPaymentScreenshot) {
+                      <p>
+                        <strong>Payment Screenshot:</strong>
+                        <a [href]="getFullImageUrl(payment.manualPaymentScreenshot)" target="_blank" class="screenshot-link">
+                          View Screenshot
+                        </a>
+                      </p>
+                    }
+                    @if (payment.manualPaymentSubmittedAt) {
+                      <p>
+                        <strong>Submitted:</strong>
+                        {{ formatDate(payment.manualPaymentSubmittedAt) }}
+                      </p>
+                    }
+                    @if (payment.completedAt) {
+                      <p>
+                        <strong>Completed:</strong>
+                        {{ formatDate(payment.completedAt) }}
+                      </p>
+                    }
+                    @if (payment.customerEmail) {
+                      <p>
+                        <strong>Email:</strong> {{ payment.customerEmail }}
+                      </p>
+                    }
+                    @if (payment.customerPhone) {
+                      <p>
+                        <strong>Phone:</strong> {{ payment.customerPhone }}
+                      </p>
+                    }
+                  </div>
+                </details>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

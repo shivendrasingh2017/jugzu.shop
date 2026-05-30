@@ -1,0 +1,160 @@
+<div class="product-detail-container" *ngIf="product">
+      <div class="breadcrumb">
+        <a routerLink="/products">Products</a> / <span>{{ product.name }}</span>
+      </div>
+
+      <div class="product-detail">
+        <div class="product-images">
+          <!-- Main Media Display -->
+          <div class="main-image" (click)="openLightbox(getAllMedia().indexOf(currentMedia))">
+            <img *ngIf="isImage(currentMedia)" [src]="getImageUrl(currentMedia)" [alt]="product.name">
+            <video *ngIf="isVideo(currentMedia)" controls>
+              <source [src]="getImageUrl(currentMedia)" />
+            </video>
+            <span class="discount-badge" *ngIf="product.discount">-{{ product.discount }}%</span>
+            <span class="media-counter">{{ getAllMedia().indexOf(currentMedia) + 1 }}/{{ getAllMedia().length }}</span>
+          </div>
+
+          <!-- Thumbnail Gallery -->
+          <div class="thumbnail-images">
+            <div *ngFor="let media of getAllMedia(); let i = index" 
+              class="thumbnail-item"
+              [class.active]="currentMedia === media"
+              (click)="selectMedia(media)">
+              <img *ngIf="isImage(media)" [src]="getImageUrl(media)" [alt]="'Thumbnail ' + (i+1)">
+              <div *ngIf="isVideo(media)" class="video-thumbnail">
+                <span class="play-icon">▶</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="delivery-info">
+            <h3>Delivery & Returns</h3>
+            <p>🚚 Free delivery </p>
+            <p>↩️ 7 days return policy</p>
+            <p>💳 Multiple payment options available</p>
+          </div>
+        </div>
+
+        <div class="product-details">
+          <h1>{{ product.name }}</h1>
+          
+          <div class="product-rating">
+            <span class="stars">⭐ {{ product.rating }}/5</span>
+            <span class="reviews">{{ product.reviews }} customer reviews</span>
+          </div>
+
+          <div class="product-price-section">
+            <div class="price">
+              <span class="current-price">₹{{ product.price }}</span>
+              <span class="original-price" *ngIf="product.originalPrice">₹{{ product.originalPrice }}</span>
+              <span class="discount-text" *ngIf="product.discount">{{ product.discount }}% OFF</span>
+            </div>
+          </div>
+
+          <div class="stock-info">
+            <span *ngIf="product.stock > 0" class="in-stock">✓ In Stock ({{ product.stock }} available)</span>
+            <span *ngIf="product.stock === 0" class="out-of-stock">Out of Stock</span>
+          </div>
+
+          <div class="product-description">
+            <h3>About this product</h3>
+            <p>{{ product.description }}</p>
+          </div>
+
+          <div class="quantity-selector">
+            <label>Quantity:</label>
+            <div class="qty-control">
+              <button (click)="decreaseQuantity()" [disabled]="quantity === 1">-</button>
+              <input type="number" [(ngModel)]="quantity" min="1" [max]="product.stock">
+              <button (click)="increaseQuantity()" [disabled]="quantity >= product.stock">+</button>
+            </div>
+          </div>
+
+          <div class="product-actions">
+            <button (click)="addToCart()" [disabled]="product.stock === 0" class="add-to-cart-btn">
+              <span>🛒</span> Add to Cart
+            </button>
+            <button (click)="buyNow()" [disabled]="product.stock === 0" class="buy-now-btn">
+              <span>💳</span> Buy Now
+            </button>
+          </div>
+          <button class="wishlist-btn" [class.in-wishlist]="product && isInWishlist(product.id)" (click)="toggleWishlist(); $event.stopPropagation()">
+            <span>{{ product && isInWishlist(product.id) ? '♥' : '♡' }}</span>
+            {{ product && isInWishlist(product.id) ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <app-review [productId]="product.id"></app-review>
+
+      <!-- Lightbox Modal -->
+      <div class="lightbox" *ngIf="showLightbox" (click)="closeLightbox()">
+        <div class="lightbox-content" (click)="$event.stopPropagation()">
+          <button class="close-btn" (click)="closeLightbox()">✕</button>
+          <button class="nav-btn prev-btn" (click)="previousLightboxMedia()">❮</button>
+          
+          <div class="lightbox-media">
+            <img *ngIf="isImage(getCurrentLightboxMedia())" [src]="getImageUrl(getCurrentLightboxMedia())" [alt]="product.name">
+            <video *ngIf="isVideo(getCurrentLightboxMedia())" controls>
+              <source [src]="getImageUrl(getCurrentLightboxMedia())" />
+            </video>
+          </div>
+          
+          <button class="nav-btn next-btn" (click)="nextLightboxMedia()">❯</button>
+          <div class="lightbox-counter">{{ lightboxIndex + 1 }}/{{ getAllMedia().length }}</div>
+        </div>
+      </div>
+
+      <!-- Related Products Carousel -->
+      <div class="related-products" *ngIf="relatedProducts.length > 0">
+        <h2>Similar Products</h2>
+        <div class="carousel-container">
+          <button class="nav-btn prev-btn" (click)="previousRelatedProduct()" [disabled]="relatedProducts.length <= 1">
+            ‹
+          </button>
+
+          <div class="carousel-content" *ngIf="getCurrentRelatedProduct() as currentProduct">
+            <div class="related-product-card" (click)="goToRelatedProduct(currentProduct.id)">
+              <div class="product-image">
+                <img [src]="getImageUrl(currentProduct.images[0])" [alt]="currentProduct.name">
+                <span class="discount-badge" *ngIf="currentProduct.discount">-{{ currentProduct.discount }}%</span>
+              </div>
+              <div class="product-info">
+                <h3>{{ currentProduct.name }}</h3>
+                <div class="product-price">
+                  <span class="current-price">₹{{ currentProduct.price }}</span>
+                  <span class="original-price" *ngIf="currentProduct.originalPrice">₹{{ currentProduct.originalPrice }}</span>
+                </div>
+                <div class="product-rating">
+                  <span class="stars">⭐ {{ currentProduct.rating }}</span>
+                  <span class="reviews">({{ currentProduct.reviews }})</span>
+                </div>
+                <div class="stock-status" [class.low-stock]="currentProduct.stock < 5">
+                  {{ currentProduct.stock > 0 ? 'In Stock' : 'Out of Stock' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="nav-btn next-btn" (click)="nextRelatedProduct()" [disabled]="relatedProducts.length <= 1">
+            ›
+          </button>
+        </div>
+
+        <!-- Carousel Indicators -->
+        <div class="carousel-indicators" *ngIf="relatedProducts.length > 1">
+          <span
+            *ngFor="let product of relatedProducts; let i = index"
+            class="indicator"
+            [class.active]="i === currentRelatedIndex"
+            (click)="currentRelatedIndex = i">
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!product" class="loading">
+      <p>Loading product...</p>
+    </div>

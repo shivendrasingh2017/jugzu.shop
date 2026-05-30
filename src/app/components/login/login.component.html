@@ -1,0 +1,50 @@
+<div class="login-container">
+      <div class="login-box">
+        <div class="login-header">
+          <h1>🛍️ Jugzu Store</h1>
+          <h2>Login / Sign Up</h2>
+        </div>
+
+        <form (submit)="login()">
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="tel" [(ngModel)]="phoneNumber" name="phoneNumber" 
+              placeholder="Enter your 10-digit mobile number" maxlength="10" required>
+            <small>We'll send you a verification OTP</small>
+          </div>
+
+          <button type="submit" [disabled]="phoneNumber.length !== 10" class="login-btn">
+            Login / Sign Up
+          </button>
+          <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+        </form>
+
+        <div class="divider">
+          <span>OR</span>
+        </div>
+
+        <div class="other-options">
+          <p>Don't have an account? Create one by entering your phone number above!</p>
+          <p class="demo-note">Demo Tip: You can use any 10-digit number to create/login to your account</p>
+        </div>
+
+        <div class="benefits">
+          <h3>Why Login?</h3>
+          <ul>
+            <li>✓ Track your orders in real-time</li>
+            <li>✓ Save multiple delivery addresses</li>
+            <li>✓ Quick checkout process</li>
+            <li>✓ Get exclusive offers and deals</li>
+            <li>✓ Easy returns and refunds</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="login-image">
+        <div class="illustration">
+          <p>🛒🎁📦</p>
+          <h3>Welcome to Our Store</h3>
+          <p>Shop the best products at great prices!</p>
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,351 @@
+<div class="checkout-container">
+  <h1>Checkout</h1>
+
+  <!-- Payment Result Modal -->
+  @if (showPaymentResult) {
+    <div class="payment-result-overlay">
+      <div class="payment-result" [ngClass]="{ 'qr-mode': selectedPaymentMethod === 'QR' && qrPaymentReady && !qrPaymentSubmitted }">
+        @if (paymentStatus.status === 'processing') {
+          <div class="processing">
+            <div class="spinner"></div>
+            <h2>{{ paymentStatus.message }}</h2>
+            <p>Please wait while we process your payment...</p>
+          </div>
+        }
+
+        @if (paymentStatus.status === 'success') {
+          <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <h2>Congratulations!</h2>
+            <p class="message">{{ paymentStatus.message }}</p>
+            <p class="thank-you">Thank you for your order! 🙏</p>
+            
+            @if (paymentStatus.orderId) {
+              <div class="order-details">
+                <p><strong>Order ID:</strong> {{ paymentStatus.orderId }}</p>
+                @if (paymentStatus.paymentId) {
+                  <p><strong>Payment ID:</strong> {{ paymentStatus.paymentId }}</p>
+                }
+              </div>
+            }
+
+            <div class="action-buttons">
+              <button (click)="trackOrder()" class="btn btn-primary">
+                📦 Track Order
+              </button>
+              <button (click)="continueShopping()" class="btn btn-secondary">
+                🛍️ Continue Shopping
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (paymentStatus.status === 'failed') {
+          <div class="failure-content">
+            <div class="failure-icon">❌</div>
+            <h2>Payment Failed</h2>
+            <p class="message">{{ paymentStatus.message }}</p>
+            <p class="retry-text">You are still on the checkout page. Please try again.</p>
+            
+            @if (paymentStatus.orderId) {
+              <div class="order-details">
+                <p><strong>Order ID:</strong> {{ paymentStatus.orderId }}</p>
+              </div>
+            }
+
+            <div class="action-buttons">
+              <button (click)="retryPayment()" [disabled]="isProcessing" class="btn btn-primary">
+                🔄 Try Again
+              </button>
+              <button (click)="continueShopping()" class="btn btn-secondary">
+                🛒 Back to Cart
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (selectedPaymentMethod === 'QR' && qrPaymentReady && !qrPaymentSubmitted) {
+          <div class="qr-payment-overlay-content">
+            <h2>QR Code Payment</h2>
+            <p>Scan the QR code below with your preferred UPI app, complete the payment, and then submit the transaction details.</p>
+
+            <div class="qr-preview">
+              <img [src]="qrImagePath" alt="QR Code" class="qr-image">
+              <a [href]="qrImagePath" download="Jugzu-qr-code.jpg" class="download-qr-btn">⬇️ Download QR Code</a>
+            </div>
+
+            <div class="qr-instructions">
+              <p><strong>Step 1:</strong> Scan the QR code from your app.</p>
+              <p><strong>Step 2:</strong> Complete the payment for ₹{{ total }}.</p>
+              <p><strong>Step 3:</strong> Enter the payment ID and upload the screenshot below so we can verify your payment.</p>
+            </div>
+
+            <div class="qr-proof-form">
+              <input type="text" placeholder="Enter payment ID" [(ngModel)]="qrPaymentId">
+
+              <label class="file-upload-label">
+                <span>📸 Upload payment screenshot</span>
+                <input type="file" accept="image/*" (change)="onQRScreenshotSelected($event)">
+              </label>
+
+              @if (qrScreenshotPreview) {
+                <div class="screenshot-preview">
+                  <img [src]="qrScreenshotPreview" alt="Screenshot preview">
+                </div>
+              }
+
+              <button (click)="submitQRPaymentProof()" [disabled]="isProcessing || !qrPaymentId.trim()" class="submit-proof-btn">
+                {{ isProcessing ? '⏳ Submitting...' : '✓ Submit Payment Proof' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (qrPaymentSubmitted) {
+          <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h2>Payment Proof Submitted</h2>
+            <p class="message">{{ paymentStatus.message }}</p>
+            <p class="thank-you">Thank you for your order! 🙏</p>
+            
+            @if (paymentStatus.orderId) {
+              <div class="order-details">
+                <p><strong>Order ID:</strong> {{ paymentStatus.orderId }}</p>
+                @if (qrPaymentId) {
+                  <p><strong>Payment ID:</strong> {{ qrPaymentId }}</p>
+                }
+              </div>
+            }
+
+            <div class="action-buttons">
+              <button (click)="trackOrder()" class="btn btn-primary">
+                📦 Track Order
+              </button>
+              <button (click)="continueShopping()" class="btn btn-secondary">
+                🛍️ Continue Shopping
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="checkout-content">
+    <div class="checkout-left">
+
+      <!-- 1. Login Section -->
+      @if (!(currentUser$ | async)) {
+        <div class="checkout-section">
+          <h2>1. Login</h2>
+          <div class="login-section">
+            <input type="tel" [(ngModel)]="phoneNumber"
+              placeholder="Enter your 10-digit mobile number" maxlength="10">
+            <button (click)="loginWithPhone()" [disabled]="phoneNumber.length !== 10">
+              Login / Sign Up
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- 2. Delivery Address Section -->
+      @if (currentUser$ | async; as user) {
+        <div class="checkout-section">
+          <h2>2. Delivery Address</h2>
+
+          @if (user.addresses && user.addresses.length > 0) {
+            <div class="address-list">
+              @for (address of user.addresses; track address.id || (address.fullName + '-' + address.phoneNumber + '-' + address.street + '-' + address.pincode)) {
+                <div class="address-item"
+                     [class.selected]="selectedAddress?.id === address.id">
+                  <input type="radio" name="address" [value]="address"
+                         (change)="selectAddress(address)">
+                  <div class="address-details">
+                    <p><strong>{{ address.fullName }}</strong></p>
+                    <p>{{ address.street }}, {{ address.city }},
+                       {{ address.state }} - {{ address.pincode }}</p>
+                    <p>{{ address.phoneNumber }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <button (click)="showNewAddressForm = !showNewAddressForm" class="add-new-btn">
+            + Add New Address
+          </button>
+
+          @if (showNewAddressForm) {
+            <div class="new-address-form">
+              <h3>Add New Delivery Address</h3>
+              <input type="text"  [(ngModel)]="newAddress.fullName"    placeholder="Full Name">
+              <input type="tel"   [(ngModel)]="newAddress.phoneNumber" placeholder="Phone Number" maxlength="10">
+              <input type="text"  [(ngModel)]="newAddress.street"      placeholder="Street Address">
+              <input type="text"  [(ngModel)]="newAddress.city"        placeholder="City">
+              <input type="text"  [(ngModel)]="newAddress.state"       placeholder="State">
+              <input type="text"  [(ngModel)]="newAddress.pincode"     placeholder="Pincode" maxlength="6">
+              <button (click)="addNewAddress()" class="save-btn">Save Address</button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- 3. Payment Method Section -->
+      @if (selectedAddress) {
+        <div class="checkout-section">
+          <h2>3. Payment Method</h2>
+          <div class="payment-options">
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="RAZORPAY" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">💳</span>
+              <div class="payment-info">
+                <strong>Razorpay</strong>
+                <p>Secure online payment</p>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="COD" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">📦</span>
+              <div class="payment-info">
+                <strong>Cash on Delivery</strong>
+                <p>Pay when your order arrives</p>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="GOOGLEPAY" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">🔵</span>
+              <div class="payment-info">
+                <strong>Google Pay</strong>
+                <p>Fast and secure payment</p>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="PHONEPE" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">📱</span>
+              <div class="payment-info">
+                <strong>PhonePe</strong>
+                <p>Instant payment and cashback</p>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="PAYTM" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">🟠</span>
+              <div class="payment-info">
+                <strong>Paytm</strong>
+                <p>Secure UPI and wallet payments</p>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="QR" [(ngModel)]="selectedPaymentMethod">
+              <span class="payment-icon">🔳</span>
+              <div class="payment-info">
+                <strong>QR Code</strong>
+                <p>Scan QR and upload payment proof</p>
+              </div>
+            </label>
+
+          </div>
+        </div>
+      }
+
+      @if (selectedPaymentMethod === 'QR') {
+        <div class="checkout-section qr-payment-panel-hidden">
+          <h2>QR Code Payment</h2>
+          <p>After clicking "Place Order", scan the QR code, complete the payment, and submit the proof.</p>
+        </div>
+      }
+
+      <!-- 4. Order Items -->
+      @if (cartItems.length > 0) {
+        <div class="checkout-section">
+          <h2>4. Order Summary</h2>
+          <div class="order-items">
+            @for (item of cartItems; track item.product.id) {
+              <div class="order-item">
+                <img [src]="getImageUrl(item.product.images[0])" [alt]="item.product.name">
+                <div class="item-info">
+                  <p>{{ item.product.name }}</p>
+                  <p>Qty: {{ item.quantity }}</p>
+                </div>
+                <p class="item-price">₹{{ item.product.price * item.quantity }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+    </div><!-- /.checkout-left -->
+
+    <!-- Order Summary Sidebar -->
+    <div class="checkout-right">
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+
+        @for (item of cartItems; track item.product.id) {
+          <div class="summary-item-detail">
+            <span>{{ item.quantity }} x {{ item.product.name }}</span>
+            <span>₹{{ item.product.price * item.quantity }}</span>
+          </div>
+        }
+
+        <div class="divider"></div>
+
+        <div class="summary-totals">
+          <div class="summary-item">
+            <span>Subtotal:</span>
+            <span>₹{{ subtotal }}</span>
+          </div>
+          <div class="summary-item">
+            <span>Shipping :</span>
+            <span>₹{{ shipping }}</span>
+          </div>
+          <div class="summary-item">
+            <span>Tax GST (18%):</span>
+            <span>₹{{ tax }}</span>
+          </div>
+          <div class="summary-item">
+            <span>Product offer savings:</span>
+            <span>{{ formatOffer(productOffer) }}</span>
+          </div>
+          <div class="summary-item highlight">
+            <span>Smart checkout offer:</span>
+            <span>{{ formatOffer(checkoutOffer) }}</span>
+          </div>
+        </div>
+
+        <div class="summary-note">
+          Shipping and tax are wrapped into a checkout offer. Your product subtotal stays front and center.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="summary-item total">
+          <span>Total Payable:</span>
+          <span>₹{{ subtotal }}</span>
+        </div>
+        <div class="summary-note" style="margin-top: 0.5rem; font-size: 0.92rem;">
+          Actual order value with fees: ₹{{ total }}. Checkout offers reduce it back to subtotal.
+        </div>
+
+        <button (click)="placeOrder()" [disabled]="!isCheckoutValid() || isProcessing" class="place-order-btn">
+          @if (isProcessing) {
+            <span>⏳ Processing...</span>
+          } @else {
+            <span>Place Order</span>
+          }
+        </button>
+
+        <div class="security-info">
+          <p>🔒 Your payment is secure and encrypted</p>
+        </div>
+      </div>
+    </div><!-- /.checkout-right -->
+
+  </div><!-- /.checkout-content -->
+</div><!-- /.checkout-container -->

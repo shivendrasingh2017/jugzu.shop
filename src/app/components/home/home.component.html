@@ -1,0 +1,109 @@
+<div class="home-container">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-slider" *ngIf="banners?.length; else productHero">
+          <a  class="hero-slide">
+            <img [src]="getImageUrl(banners[currentBannerIndex]?.image)" [alt]="banners[currentBannerIndex]?.altText || banners[currentBannerIndex]?.title || 'Banner'" />
+            <div class="banner-overlay">
+              <div class="banner-text">
+                <span class="banner-label" [class.active]="banners[currentBannerIndex]?.status === 'active'" [class.inactive]="banners[currentBannerIndex]?.status !== 'active'">
+                  {{ banners[currentBannerIndex]?.status | titlecase }}
+                </span>
+                <h2>{{ banners[currentBannerIndex]?.title || 'Shop the latest offers' }}</h2>
+              </div>
+            </div>
+          </a>
+          <div class="banner-pagination" *ngIf="banners.length > 1">
+            <button *ngFor="let banner of banners; let i = index"
+                    type="button"
+                    class="pagination-dot"
+                    [class.active]="currentBannerIndex === i"
+                    (click)="setBannerIndex(i)"></button>
+          </div>
+        </div>
+        <ng-template #productHero>
+          <div class="hero-placeholder">
+            <h1>Welcome to Jugnu</h1>
+          </div>
+        </ng-template>
+      </section>
+      <div class="hero-carousel-wrapper">
+          <div class="hero-carousel">
+            <a *ngFor="let product of featuredProducts | slice:0:5" [routerLink]="['/product', product.id]" class="hero-card">
+              <div class="hero-card-image">
+                <img [src]="getImageUrl(product.images[0])" [alt]="product.name" />
+                <span class="hero-card-price">₹{{ product.price }}</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      <!-- Info Section -->
+      <section class="info-section">
+        <div class="info-card">
+          <div class="info-icon">🚚</div>
+          <h3>Free Delivery</h3>
+          <p>Free shipping on all orders</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">💳</div>
+          <h3>Multiple Payments</h3>
+          <p>COD, UPI, Cards, Wallets</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🔄</div>
+          <h3>Easy Returns</h3>
+          <p>7 days hassle-free returns</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🔒</div>
+          <h3>Secure Shopping</h3>
+          <p>100% secure transactions</p>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <section class="categories-section">
+        <h2>Category</h2>
+        <div class="categories-grid">
+          <div *ngFor="let category of categories" class="category-card" [routerLink]="['/products']" [queryParams]="{ category: category.id }">
+            <div class="category-image">
+              <img [src]="getImageUrl(category.image)" [alt]="category.name">
+            </div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Products Section -->
+      <section class="featured-section">
+        <h2>Products</h2>
+        <div class="products-grid">
+          <div *ngFor="let product of featuredProducts" class="product-card" [routerLink]="['/product', product.id]">
+            <div class="product-image">
+              <img [src]="getImageUrl(product.images[0])" [alt]="product.name">
+              <span class="discount-badge" *ngIf="product.discount">-{{ product.discount }}%</span>
+              <button (click)="toggleWishlist(product); $event.stopPropagation()" class="wishlist-btn" [class.in-wishlist]="isInWishlist(product.id)">
+                {{ isInWishlist(product.id) ? '♥' : '♡' }}
+              </button>
+            </div>
+            <div class="product-info">
+              <h3>{{ product.name }}</h3>
+              <div class="product-rating">
+                <span class="stars">⭐ {{ product.rating }}/5</span>
+                <!-- <span class="reviews">({{ product.reviews }} reviews)</span> -->
+              </div>
+              <div class="product-price">
+                <span class="current-price">₹{{ product.price }}</span>
+                <!-- <span class="original-price" *ngIf="product.originalPrice">₹{{ product.originalPrice }}</span> -->
+              </div>
+              <!-- <div class="product-actions">
+                <button (click)="addToCart(product)" class="add-to-cart-btn">🛒 Add to Cart</button>
+                <button (click)="buyNow(product)" class="buy-now-btn">💳 Buy Now</button>
+              </div> -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>

@@ -1,0 +1,243 @@
+<div class="cs-page">
+
+  <!-- ── Hero ── -->
+  <div class="cs-hero">
+    <div class="cs-hero-grid"></div>
+    <div class="cs-hero-badge">
+      <span class="badge-dot"></span>
+      Support Available 24/7
+    </div>
+    <h1>How can we <em>help you</em> today?</h1>
+    <p>Search our help center or reach out to our team — we're always here for you.</p>
+    <div class="cs-search-wrap">
+      <span class="cs-search-icon">🔍</span>
+      <input
+        class="cs-search"
+        type="text"
+        placeholder="Search for help topics..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <!-- ── Contact Channels ── -->
+  <div class="cs-section">
+    <div class="cs-section-title">Get In Touch</div>
+    <div class="cs-section-heading">Reach Us Your Way</div>
+
+    <div class="cs-channels">
+
+      <!-- Phone -->
+      <a class="cs-channel-card primary" href="tel:9217073419">
+        <span class="channel-arrow">↗</span>
+        <div class="channel-icon-wrap">📞</div>
+        <div class="channel-info">
+          <h3>Call Us</h3>
+          <p>Talk directly with a support agent</p>
+        </div>
+        <div class="channel-meta">
+          <span class="channel-meta-dot"></span> Available Now
+        </div>
+        <div class="channel-contact">921-707-3419</div>
+      </a>
+
+      <!-- WhatsApp -->
+      <a class="cs-channel-card" href="https://wa.me/919217073419" target="_blank">
+        <span class="channel-arrow">↗</span>
+        <div class="channel-icon-wrap">💬</div>
+        <div class="channel-info">
+          <h3>WhatsApp</h3>
+          <p>Chat with us on WhatsApp instantly</p>
+        </div>
+        <div class="channel-meta">
+          <span class="channel-meta-dot"></span> Typically replies fast
+        </div>
+        <div class="channel-contact">+91 921-707-3419</div>
+      </a>
+
+      <!-- Email -->
+      <a class="cs-channel-card" href="mailto:support@jugzu.com">
+        <span class="channel-arrow">↗</span>
+        <div class="channel-icon-wrap">✉️</div>
+        <div class="channel-info">
+          <h3>Email Support</h3>
+          <p>Send us a detailed message anytime</p>
+        </div>
+        <div class="channel-meta">
+          <span class="channel-meta-dot"></span> Reply within 24 hrs
+        </div>
+        <div class="channel-contact">support&#64;jugzu.com</div>
+      </a>
+
+      <!-- Live Chat -->
+      <div class="cs-channel-card" (click)="toggleLiveChat()">
+        <span class="channel-arrow">↗</span>
+        <div class="channel-icon-wrap">🎧</div>
+        <div class="channel-info">
+          <h3>Live Chat</h3>
+          <p>Real-time help from a human agent</p>
+        </div>
+        <div class="channel-meta">
+          <span class="channel-meta-dot"></span> {{ liveChatOnline ? 'Agents Online' : 'Leave a Message' }}
+        </div>
+        <div class="channel-contact">{{ showLiveChat ? 'Close Chat ↑' : 'Start Chat →' }}</div>
+      </div>
+
+      <!-- AI Chat -->
+      <div class="cs-channel-card" (click)="toggleAiChat()">
+        <span class="channel-arrow">↗</span>
+        <div class="channel-icon-wrap">🤖</div>
+        <div class="channel-info">
+          <h3>AI Assistant</h3>
+          <p>Instant answers powered by AI</p>
+        </div>
+        <div class="channel-meta">
+          <span class="channel-meta-dot"></span> Always available
+        </div>
+        <div class="channel-contact">{{ showAiChat ? 'Close Assistant ↑' : 'Ask AI →' }}</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Live Chat Panel ── -->
+  <div class="cs-section" *ngIf="showLiveChat">
+    <div [class.open]="showLiveChat" class="cs-chat-panel">
+      <div class="chat-header">
+        <div class="chat-agent-avatar">🎧</div>
+        <div class="chat-agent-info">
+          <h4>Jugzu Support</h4>
+          <p>Live Agent • Typically replies in 2 min</p>
+        </div>
+        <button class="chat-close" (click)="toggleLiveChat()">✕</button>
+      </div>
+
+      <div class="chat-body" #liveChatBody>
+        <div class="chat-msg" *ngFor="let msg of liveChatMessages">
+          <div class="msg-avatar">{{ msg.sender === 'agent' ? '🎧' : '👤' }}</div>
+          <div class="msg-bubble" [innerHTML]="msg.text"></div>
+        </div>
+        <div class="chat-typing" *ngIf="agentTyping">
+          <div class="msg-avatar">🎧</div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-footer">
+        <input
+          class="chat-input"
+          type="text"
+          placeholder="Type your message..."
+          [(ngModel)]="liveMessage"
+          (keyup.enter)="sendLiveMessage()"
+        />
+        <button class="chat-send" (click)="sendLiveMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── AI Chat Panel ── -->
+  <div class="cs-section" *ngIf="showAiChat">
+    <div [class.open]="showAiChat" class="cs-ai-panel">
+      <div class="ai-header">
+        <div class="ai-avatar-wrap">🤖</div>
+        <div class="ai-header-info">
+          <h4>Jugzu AI Assistant</h4>
+          <p>Powered by AI • Instant answers</p>
+        </div>
+        <button class="ai-close" (click)="toggleAiChat()">✕</button>
+      </div>
+
+      <div class="ai-body" #aiChatBody>
+        <div class="ai-msg" *ngFor="let msg of aiMessages" [class.user]="msg.role === 'user'">
+          <div class="ai-msg-icon">{{ msg.role === 'user' ? '👤' : '🤖' }}</div>
+          <div class="ai-bubble" [innerHTML]="msg.text"></div>
+        </div>
+
+        <div *ngIf="aiMessages.length === 1" class="ai-suggestions">
+          <button
+            class="ai-suggestion-btn"
+            *ngFor="let q of aiQuickQuestions"
+            (click)="sendAiMessage(q)"
+          >{{ q }}</button>
+        </div>
+
+        <div class="chat-typing" *ngIf="aiTyping">
+          <div class="ai-msg-icon">🤖</div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-footer">
+        <input
+          class="ai-input"
+          type="text"
+          placeholder="Ask me anything..."
+          [(ngModel)]="aiInputMessage"
+          (keyup.enter)="sendAiMessage()"
+        />
+        <button class="ai-send" (click)="sendAiMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Order Issues ── -->
+  <div class="cs-section">
+    <div class="cs-section-title">Your Orders</div>
+    <div class="cs-section-heading">Common Order Issues</div>
+
+    <div class="cs-order-grid">
+      <div class="cs-order-card" *ngFor="let issue of orderIssues" (click)="selectOrderIssue(issue)">
+        <div class="order-card-icon">{{ issue.icon }}</div>
+        <h4>{{ issue.title }}</h4>
+        <p>{{ issue.description }}</p>
+        <span class="order-card-tag">{{ issue.tag }} →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FAQ ── -->
+  <div class="cs-section">
+    <div class="cs-section-title">Help Center</div>
+    <div class="cs-section-heading">Frequently Asked Questions</div>
+
+    <div class="cs-faq-list">
+      <div
+        class="faq-item"
+        *ngFor="let faq of filteredFaqs; let i = index"
+        [class.open]="openFaqIndex === i"
+      >
+        <div class="faq-question" (click)="toggleFaq(i)">
+          <span class="faq-q-text">{{ faq.question }}</span>
+          <span class="faq-chevron">▾</span>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">{{ faq.answer }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="filteredFaqs.length === 0" style="text-align:center; color:#8888aa; padding:32px; font-size:14px;">
+        No results found. Try a different search term.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA Strip ── -->
+  <div class="cs-cta-strip">
+    <div class="cs-cta-inner">
+      <h2>Still need help? We've got you.</h2>
+      <p>Our dedicated team is standing by — call, chat, or email us anytime.</p>
+      <div class="cta-actions">
+        <a class="cta-btn primary" href="tel:9217073419">📞 Call 9217-073-419</a>
+        <a class="cta-btn secondary" href="mailto:support@jugzu.com">✉️ Email Support</a>
+        <button class="cta-btn secondary" (click)="toggleAiChat()">🤖 Ask AI</button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,738 @@
+<!-- ═══════════════════════════════════════════════════════════════
+     ADMIN DASHBOARD — Full self-contained template
+     No child components used — everything inline
+════════════════════════════════════════════════════════════════ -->
+
+<div class="admin-wrapper" *ngIf="isAdmin$ | async; else loginTemplate">
+
+  <!-- ── Header ──────────────────────────────────────────────────── -->
+  <div class="admin-header">
+    <div class="header-content">
+      <div>
+        <h1>🔧 Admin Dashboard</h1>
+        <p>Manage your store efficiently</p>
+      </div>
+      <button class="logout-btn" (click)="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- ── Nav Tabs ────────────────────────────────────────────────── -->
+  <div class="admin-nav">
+    <button (click)="currentTab = 'overview'" [class.active]="currentTab === 'overview'" class="nav-btn">📊
+      Overview</button>
+    <button (click)="currentTab = 'products'" [class.active]="currentTab === 'products'" class="nav-btn">📦
+      Products</button>
+    <button (click)="currentTab = 'categories'" [class.active]="currentTab === 'categories'" class="nav-btn">🏷️
+      Categories</button>
+    <button (click)="currentTab = 'orders'" [class.active]="currentTab === 'orders'" class="nav-btn">📋 Orders</button>
+    <button (click)="currentTab = 'banners'" [class.active]="currentTab === 'banners'" class="nav-btn">🖼️
+      Banners</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB: OVERVIEW
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="currentTab === 'overview'" class="tab-content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>📦 Total Products</h3>
+        <p class="stat-number">{{ products.length }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>🏷️ Total Categories</h3>
+        <p class="stat-number">{{ categories.length }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>📋 Total Orders</h3>
+        <p class="stat-number">{{ orders.length }}</p>
+      </div>
+      <div class="stat-card">
+        <h3>💰 Total Revenue</h3>
+        <p class="stat-number">₹{{ totalRevenue }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB: PRODUCTS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="currentTab === 'products'" class="tab-content">
+
+    <div class="section-header">
+      <h2>Manage Products</h2>
+      <button (click)="toggleProductForm()" class="add-btn">
+        {{ showAddProductForm ? '✕ Cancel' : '+ Add Product' }}
+      </button>
+    </div>
+
+    <!-- ── Add / Edit Product Form ──────────────────────────────── -->
+    <div *ngIf="showAddProductForm" class="form-section">
+      <h3>{{ isEditMode ? '✏️ Edit Product' : '➕ Add New Product' }}</h3>
+
+      <!-- Media Upload -->
+      <div class="image-upload-section">
+        <h4>Product Media (Images &amp; Videos)</h4>
+
+        <!-- File selection preview -->
+        <div class="media-preview" [class.empty]="selectedProductFiles.length === 0">
+          <p *ngIf="selectedProductFiles.length === 0" class="empty-hint">No files selected yet</p>
+          <div *ngFor="let item of selectedProductFiles; let i = index" class="preview-item">
+            <button class="remove-preview-btn" (click)="removeSelectedFile(i)" title="Remove">✕</button>
+            <img *ngIf="isImage(item.file.name)" [src]="item.preview" alt="preview" class="preview-thumbnail" />
+            <div *ngIf="isVideo(item.file.name)" class="video-preview">
+              <video class="preview-thumbnail">
+                <source [src]="item.preview" />
+              </video>
+              <span class="video-badge">🎬 VIDEO</span>
+            </div>
+            <span class="file-name">{{ item.file.name }}</span>
+          </div>
+        </div>
+
+        <!-- Upload controls -->
+        <div class="upload-controls">
+          <input type="file" accept="image/*,video/*" multiple (change)="onProductImageSelected($event)" />
+          <button (click)="uploadProductFiles()" [disabled]="selectedProductFiles.length === 0 || uploadingImage"
+            class="upload-btn">
+            {{ uploadingImage ? '⏳ Uploading...' : '⬆️ Upload Files (' + selectedProductFiles.length + ')' }}
+          </button>
+          <p *ngIf="(newProduct.images?.length || 0) > 0 || (newProduct.videos?.length || 0) > 0" class="success-text">
+            ✓ {{ newProduct.images?.length || 0 }} image(s) + {{ newProduct.videos?.length || 0 }} video(s) uploaded
+          </p>
+        </div>
+
+        <!-- Uploaded images list -->
+        <div *ngIf="newProduct.images && newProduct.images.length > 0" class="uploaded-items">
+          <h5>📸 Uploaded Images ({{ newProduct.images.length }})</h5>
+          <div class="items-list">
+            <div *ngFor="let img of newProduct.images; let i = index" class="uploaded-item">
+              <button class="remove-uploaded-btn" (click)="removeUploadedImage(i)" title="Remove">✕</button>
+              <img [src]="getImageUrl(img)" [alt]="'Image ' + (i+1)" class="uploaded-thumb" />
+              <span class="item-badge">Image {{ i + 1 }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uploaded videos list -->
+        <div *ngIf="newProduct.videos && newProduct.videos.length > 0" class="uploaded-items">
+          <h5>🎬 Uploaded Videos ({{ newProduct.videos.length }})</h5>
+          <div class="items-list">
+            <div *ngFor="let vid of newProduct.videos; let i = index" class="uploaded-item video-item">
+              <button class="remove-uploaded-btn" (click)="removeUploadedVideo(i)" title="Remove">✕</button>
+              <video class="uploaded-thumb" controls>
+                <source [src]="getImageUrl(vid)" />
+              </video>
+              <span class="item-badge">Video {{ i + 1 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product fields -->
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="newProduct.name" placeholder="Product Name *" />
+        <input type="text" [(ngModel)]="newProduct.description" placeholder="Description" />
+        <input type="number" [(ngModel)]="newProduct.price" placeholder="Price *" />
+        <input type="number" [(ngModel)]="newProduct.originalPrice" placeholder="Original Price" />
+        <input type="number" [(ngModel)]="newProduct.discount" placeholder="Discount %" />
+        <select [(ngModel)]="newProduct.categoryId">
+          <option value="">Select Category *</option>
+          <option *ngFor="let cat of categories" [value]="cat.id || cat._id">{{ cat.name }}</option>
+        </select>
+        <input type="number" [(ngModel)]="newProduct.stock" placeholder="Stock" />
+        <input type="number" [(ngModel)]="newProduct.rating" placeholder="Rating (0-5)" step="0.1" min="0" max="5" />
+        <input type="number" [(ngModel)]="newProduct.reviews" placeholder="Reviews Count" />
+      </div>
+
+      <div class="form-actions">
+        <button (click)="isEditMode ? updateProduct() : addProduct()" class="save-btn">
+          {{ isEditMode ? '💾 Update Product' : '💾 Save Product' }}
+        </button>
+        <button (click)="resetProductForm()" class="cancel-btn">✕ Cancel</button>
+      </div>
+    </div>
+
+    <!-- ── Products Grid ────────────────────────────────────────── -->
+    <div class="products-grid">
+      <div *ngFor="let product of products" class="product-card">
+        <div class="product-image">
+          <img *ngIf="product.images && product.images.length > 0" [src]="getImageUrl(product.images[0])"
+            [alt]="product.name" />
+          <div *ngIf="!product.images || product.images.length === 0" class="placeholder">📦</div>
+          <span *ngIf="product.videos && product.videos.length > 0" class="video-count-badge">
+            🎬 {{ product.videos.length }}
+          </span>
+        </div>
+        <div class="product-details">
+          <h3>{{ product.name }}</h3>
+          <p class="category">{{ getCategoryName(product.categoryId) }}</p>
+          <p class="price">₹{{ product.price }}
+            <span *ngIf="product.discount && product.discount > 0" class="discount-badge">
+              -{{ product.discount }}%
+            </span>
+          </p>
+          <div class="info-row">
+            <span>Stock: {{ product.stock }}</span>
+            <span>⭐ {{ product.rating }}</span>
+          </div>
+          <div class="action-buttons">
+            <button (click)="editProduct(product)" class="edit-btn">✏️ Edit</button>
+            <button (click)="deleteProduct(product.id || product._id!)" class="delete-btn">🗑️ Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="products.length === 0" class="empty-state">
+        <p>📦 No products yet. Add your first product!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB: CATEGORIES
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="currentTab === 'categories'" class="tab-content">
+
+    <div class="section-header">
+      <h2>Manage Categories</h2>
+      <button (click)="showAddCategoryForm = !showAddCategoryForm" class="add-btn">
+        {{ showAddCategoryForm ? '✕ Cancel' : '+ Add Category' }}
+      </button>
+    </div>
+
+    <!-- ── Add Category Form ────────────────────────────────────── -->
+    <div *ngIf="showAddCategoryForm" class="form-section">
+      <h3>➕ Add New Category</h3>
+
+      <div class="category-image-upload">
+        <div class="image-preview">
+          <img *ngIf="categoryImagePreview" [src]="categoryImagePreview" alt="Category Preview" />
+          <div *ngIf="!categoryImagePreview" class="placeholder">📷 No Image Selected</div>
+        </div>
+        <div class="upload-controls">
+          <input type="file" accept="image/*" (change)="onCategoryImageSelected($event)" />
+          <button (click)="uploadCategoryImage()" [disabled]="!selectedCategoryImage || uploadingImage"
+            class="upload-btn">
+            {{ uploadingImage ? '⏳ Uploading...' : '⬆️ Upload Image' }}
+          </button>
+          <p *ngIf="newCategory.image" class="success-text">✓ Image uploaded</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <input type="text" [(ngModel)]="newCategory.name" placeholder="Category Name *" />
+        <input type="text" [(ngModel)]="newCategory.description" placeholder="Description" />
+      </div>
+
+      <div class="form-actions">
+        <button (click)="addCategory()" class="save-btn">💾 Save Category</button>
+        <button (click)="showAddCategoryForm = false" class="cancel-btn">✕ Cancel</button>
+      </div>
+    </div>
+
+    <!-- ── Categories Grid ──────────────────────────────────────── -->
+    <div class="categories-grid">
+      <div *ngFor="let category of categories" class="category-item">
+        <div class="category-img-wrap">
+          <img *ngIf="category.image" [src]="getImageUrl(category.image)" [alt]="category.name" />
+          <div *ngIf="!category.image" class="placeholder">🏷️</div>
+        </div>
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.description }}</p>
+        <button (click)="deleteCategory(category.id || category._id!)" class="delete-btn">🗑️ Delete</button>
+      </div>
+
+      <div *ngIf="categories.length === 0" class="empty-state">
+        <p>🏷️ No categories yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB: ORDERS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="currentTab === 'orders'" class="tab-content">
+    <h2>Manage Orders</h2>
+
+    <div class="orders-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Total Orders</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders">
+
+            <!-- Order ID -->
+            <td class="order-id-cell">
+              <span class="order-id-text">{{ (order.id || order._id || '') | slice:0:10 }}...</span>
+            </td>
+
+            <!-- Customer -->
+            <td>
+              <button (click)="openUserModal(order.userId)" class="user-link">
+                {{ getUserDetails(order.userId)?.name || '...' }}
+              </button>
+            </td>
+
+            <!-- Total orders by user -->
+            <td class="center-cell">{{ getUserOrderCount(order.userId) }}</td>
+
+            <!-- Items count -->
+            <td class="center-cell">{{ order.items.length }}</td>
+
+            <!-- Total -->
+            <td><strong>₹{{ order.total }}</strong></td>
+
+            <!-- Date -->
+            <td>{{ order.createdAt | date: 'dd MMM yy, HH:mm' }}</td>
+
+            <!-- Status -->
+            <td>
+              <select [(ngModel)]="order.status" (change)="updateOrderStatus(order.id || order._id || '', order.status)"
+                class="status-select" [ngClass]="'status-' + order.status">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </td>
+
+            <!-- Payment method -->
+            <td [ngClass]="'payment-' + order.paymentMethod.status" class="pay-method-cell">
+              <div class="payment-info">
+                {{ getPaymentMethodLabel(order.paymentMethod) }}
+                <span class="payment-status">({{ order.paymentMethod.status }})</span>
+              </div>
+              <!-- QR button -->
+              <div *ngIf="isQRPayment(order)" class="qr-payment-section">
+                <button type="button" (click)="openQRPaymentModal(order)" class="pay-method-btn">
+                  🔳 View QR Proof
+                </button>
+              </div>
+              <!-- Other payment ref -->
+              <div *ngIf="getPaymentReference(order) && !isQRPayment(order)" class="payment-reference">
+                <small>ID: {{ getPaymentReference(order) }}</small>
+              </div>
+            </td>
+
+            <!-- Actions -->
+            <td>
+              <button (click)="openOrderModal(order)" class="view-btn">👁️ View</button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="orders.length === 0" class="empty-state">
+        <p>📋 No orders yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       TAB: BANNERS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="currentTab === 'banners'" class="tab-content">
+
+    <div class="section-header">
+      <h2>🖼️ Manage Banners</h2>
+      <button (click)="toggleBannerForm()" class="add-btn">
+        {{ showAddBannerForm ? '✕ Cancel' : '+ Add Banner' }}
+      </button>
+    </div>
+
+    <!-- Add / Edit Banner Form -->
+    <div *ngIf="showAddBannerForm" class="form-section banner-form-section">
+      <h3>{{ bannerEditMode ? '✏️ Edit Banner' : '➕ Add New Banner' }}</h3>
+
+      <!-- Banner Image Upload -->
+      <div class="banner-image-upload">
+        <label class="banner-image-label">Banner Image *</label>
+        <div class="banner-image-preview-wrap" [class.has-image]="bannerImagePreview" (click)="bannerFileInput.click()">
+          <img *ngIf="bannerImagePreview" [src]="bannerImagePreview" alt="Banner preview" class="banner-preview-img" />
+          <div *ngIf="!bannerImagePreview" class="banner-upload-placeholder">
+            <span class="upload-icon">📁</span>
+            <p>Click to select image</p>
+            <small>JPG, PNG, WEBP supported</small>
+          </div>
+          <div *ngIf="bannerImagePreview" class="banner-change-overlay">
+            <span>🔄 Change Image</span>
+          </div>
+        </div>
+        <input #bannerFileInput type="file" accept="image/*" (change)="onBannerImageSelected($event)"
+          style="display:none" />
+        <button *ngIf="bannerSelectedFile && !newBanner.imageUrl" (click)="uploadBannerImageFile()"
+          [disabled]="bannerUploading" class="upload-btn banner-upload-btn">
+          {{ bannerUploading ? '⏳ Uploading...' : '⬆️ Upload Image' }}
+        </button>
+        <p *ngIf="newBanner.imageUrl" class="success-text">✓ Image uploaded successfully</p>
+      </div>
+
+      <!-- Title field -->
+      <div class="banner-title-field">
+        <label>Banner Title</label>
+        <input type="text" [(ngModel)]="newBanner.title" placeholder="Enter banner title (optional)" />
+      </div>
+
+      <!-- Form actions -->
+      <div class="form-actions">
+        <button (click)="bannerEditMode ? updateBannerItem() : saveBanner()" [disabled]="!newBanner.imageUrl"
+          class="save-btn">
+          {{ bannerEditMode ? '💾 Update Banner' : '💾 Save Banner' }}
+        </button>
+        <button (click)="resetBannerForm()" class="cancel-btn">✕ Cancel</button>
+      </div>
+    </div>
+
+    <!-- Banner Cards Grid -->
+    <div class="banners-grid">
+      <div *ngFor="let banner of banners" class="banner-card">
+        <div class="banner-card-image">
+          <img [src]="getImageUrl(banner.imageUrl)" [alt]="banner.title || 'Banner'" />
+          <span class="banner-status-pill" [class.active-pill]="banner.isActive"
+            [class.inactive-pill]="!banner.isActive">
+            {{ banner.isActive ? '🟢 Active' : '🔴 Inactive' }}
+          </span>
+        </div>
+        <div class="banner-card-body">
+          <p class="banner-card-title">{{ banner.title || '(No title)' }}</p>
+          <div class="banner-card-actions">
+            <button (click)="editBanner(banner)" class="edit-btn">✏️ Edit</button>
+            <button (click)="deleteBannerItem(banner._id || banner.id!)" class="delete-btn">🗑️ Delete</button>
+            <button (click)="toggleBannerStatus(banner)" class="status-toggle-btn"
+              [class.activate-btn]="!banner.isActive" [class.deactivate-btn]="banner.isActive">
+              {{ banner.isActive ? '⏸️ Deactivate' : '▶️ Activate' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="banners.length === 0 && !showAddBannerForm" class="empty-state">
+      <p>🖼️ No banners yet. Add your first banner!</p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MODAL: ORDER DETAILS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="showOrderModal && selectedOrder" class="modal-overlay" (click)="closeOrderModal()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>📦 Order Details</h2>
+        <button (click)="closeOrderModal()" class="close-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Info grid -->
+        <div class="order-info-grid">
+          <div class="info-item">
+            <label>Order ID</label>
+            <p class="mono-text">{{ selectedOrder.id || selectedOrder._id }}</p>
+          </div>
+          <div class="info-item">
+            <label>Customer</label>
+            <p>{{ getUserDetails(selectedOrder.userId)?.name || 'Unknown' }}</p>
+            <p class="small-text">Total orders: {{ getUserOrderCount(selectedOrder.userId) }}</p>
+          </div>
+          <div class="info-item">
+            <label>Total Amount</label>
+            <p><strong>₹{{ selectedOrder.total }}</strong></p>
+          </div>
+          <div class="info-item">
+            <label>Payment Method</label>
+            <p>{{ getPaymentMethodLabel(selectedOrder.paymentMethod) }}
+              <span class="payment-status">({{ selectedOrder.paymentMethod.status }})</span>
+            </p>
+          </div>
+          <div class="info-item">
+            <label>Order Status</label>
+            <p [ngClass]="'status-badge status-' + selectedOrder.status">{{ selectedOrder.status | uppercase }}</p>
+          </div>
+          <div class="info-item">
+            <label>Order Date</label>
+            <p>{{ selectedOrder.createdAt | date: 'dd MMM yyyy, HH:mm' }}</p>
+          </div>
+          <div class="info-item" *ngIf="selectedOrder.shippingAddress">
+            <label>Delivery Address</label>
+            <p>
+              {{ selectedOrder.shippingAddress.fullName }}<br />
+              {{ selectedOrder.shippingAddress.street }}, {{ selectedOrder.shippingAddress.city }}<br />
+              {{ selectedOrder.shippingAddress.state }} - {{ selectedOrder.shippingAddress.pincode }}<br />
+              📞 {{ selectedOrder.shippingAddress.phoneNumber }}
+            </p>
+          </div>
+        </div>
+
+        <!-- QR Payment Proof (if QR order) -->
+        <div class="payment-proof-section"
+          *ngIf="isQRPayment(selectedOrder) && (getQRPaymentId() || getQRPaymentScreenshotUrl())">
+          <h3>🔳 QR Payment Proof</h3>
+          <div class="proof-row" *ngIf="getQRPaymentId()">
+            <label>Payment ID</label>
+            <div class="payment-id-display">
+              <p class="payment-id-value">{{ getQRPaymentId() }}</p>
+              <button class="copy-btn" (click)="copyToClipboard(getQRPaymentId())">📋 Copy</button>
+            </div>
+          </div>
+          <div class="proof-row" *ngIf="getQRPaymentScreenshotUrl()">
+            <label>Payment Screenshot</label>
+            <div class="proof-screenshot">
+              <img [src]="getQRPaymentScreenshotUrl()" alt="QR Payment Screenshot" />
+              <button (click)="downloadPaymentScreenshot(selectedOrder)" class="download-btn">📥 Download</button>
+            </div>
+          </div>
+          <div class="proof-row" *ngIf="selectedOrderPayment?.manualPaymentSubmittedAt">
+            <label>Submitted On</label>
+            <p>{{ selectedOrderPayment?.manualPaymentSubmittedAt | date: 'dd MMM yyyy, HH:mm' }}</p>
+          </div>
+          <div class="proof-row" *ngIf="selectedOrderPayment?.status">
+            <label>Verification Status</label>
+            <p [ngClass]="'status-badge status-' + selectedOrderPayment?.status">
+              {{ selectedOrderPayment?.status | uppercase }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items-section">
+          <h3>📋 Order Items ({{ selectedOrder.items.length }})</h3>
+          <div class="items-list">
+            <div *ngFor="let item of selectedOrder.items" class="item-card">
+              <div class="item-image">
+                <img *ngIf="item.product.images.length" [src]="getImageUrl(item.product.images[0])"
+                  [alt]="item.product.name" />
+                <div *ngIf="!item.product.images.length" class="placeholder">📦</div>
+              </div>
+              <div class="item-details">
+                <h4>{{ item.product.name }}</h4>
+                <p class="item-price">₹{{ item.product.price }} × {{ item.quantity }}</p>
+                <p class="item-total">Subtotal: ₹{{ (item.product.price || 0) * item.quantity }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeOrderModal()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MODAL: USER DETAILS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="showUserModal && selectedUser" class="modal-overlay" (click)="closeUserModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>👤 User Details</h2>
+        <button (click)="closeUserModal()" class="close-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="user-info-grid">
+          <div class="info-item">
+            <label>Name</label>
+            <p>{{ selectedUser.name }}</p>
+          </div>
+          <div class="info-item">
+            <label>Phone Number</label>
+            <p>{{ selectedUser.phoneNumber }}</p>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <p>{{ selectedUser.email || 'N/A' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Role</label>
+            <p [ngClass]="'status-badge status-' + selectedUser.role">{{ selectedUser.role | uppercase }}</p>
+          </div>
+          <div class="info-item">
+            <label>Member Since</label>
+            <p>{{ selectedUser.createdAt | date: 'dd MMM yyyy' }}</p>
+          </div>
+          <div class="info-item">
+            <label>Total Orders</label>
+            <p>{{ getUserOrderCount(selectedUser.id || selectedUser._id || '') }}</p>
+          </div>
+          <div class="info-item">
+            <label>Saved Addresses</label>
+            <p>{{ selectedUser.addresses.length || 0 }}</p>
+          </div>
+        </div>
+
+        <!-- Addresses -->
+        <div class="addresses-section" *ngIf="selectedUser.addresses.length">
+          <h3>📍 Saved Addresses</h3>
+          <div class="addresses-list">
+            <div *ngFor="let addr of selectedUser.addresses" class="address-card">
+              <p><strong>{{ addr.fullName }}</strong></p>
+              <p>{{ addr.street }}, {{ addr.city }}</p>
+              <p>{{ addr.state }} - {{ addr.pincode }}</p>
+              <p>📞 {{ addr.phoneNumber }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeUserModal()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MODAL: QR PAYMENT DETAILS
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="showQRPaymentModal && selectedOrder" class="modal-overlay" (click)="closeQRPaymentModal()">
+    <div class="modal-content modal-qr-payment" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>💳 QR Payment Details</h2>
+        <button (click)="closeQRPaymentModal()" class="close-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="qr-payment-container">
+
+          <!-- Payment ID -->
+          <div class="payment-detail-section" *ngIf="getPaymentReference(selectedOrder)">
+            <label class="detail-label">Payment ID</label>
+            <div class="payment-id-display">
+              <p class="payment-id-text">{{ getPaymentReference(selectedOrder) }}</p>
+              <button class="copy-btn" (click)="copyToClipboard(getPaymentReference(selectedOrder))">📋</button>
+            </div>
+          </div>
+
+          <!-- Screenshot -->
+          <div class="payment-detail-section" *ngIf="getPaymentScreenshotUrl(selectedOrder)">
+            <label class="detail-label">Payment Screenshot</label>
+            <div class="screenshot-link-container">
+              <a [href]="getPaymentScreenshotUrl(selectedOrder)" target="_blank" class="view-screenshot-btn">
+                🔍 View Screenshot
+              </a>
+              <button (click)="downloadPaymentScreenshot(selectedOrder)" class="download-btn">📥 Download</button>
+            </div>
+          </div>
+
+          <!-- Submitted At -->
+          <div class="payment-detail-section" *ngIf="getQRPaymentSubmittedAt(selectedOrder)">
+            <label class="detail-label">Submitted Time</label>
+            <div class="submitted-time-display">
+              <p class="submitted-time-text">
+                {{ getQRPaymentSubmittedAt(selectedOrder) | date: 'dd MMM yyyy, HH:mm:ss' }}
+              </p>
+            </div>
+          </div>
+
+          <!-- No data fallback -->
+          <div *ngIf="!getPaymentReference(selectedOrder) && !getPaymentScreenshotUrl(selectedOrder)"
+            class="empty-state">
+            <p>⏳ No payment details found for this order.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeQRPaymentModal()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       MODAL: QR PROOF (Full view)
+  ════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="showQRProofModal && selectedOrderPayment" class="modal-overlay" (click)="closeQRProofModal()">
+    <div class="modal-content modal-qr-proof" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>🔳 QR Payment Proof</h2>
+        <button (click)="closeQRProofModal()" class="close-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="qr-proof-container">
+
+          <!-- Payment ID -->
+          <div class="proof-detail-section" *ngIf="selectedOrderPayment?.manualPaymentId">
+            <label class="detail-label">Payment ID</label>
+            <div class="payment-id-display">
+              <p class="payment-id-text">{{ selectedOrderPayment?.manualPaymentId }}</p>
+              <button class="copy-btn" (click)="copyToClipboard(selectedOrderPayment?.manualPaymentId)">📋</button>
+            </div>
+          </div>
+
+          <!-- Screenshot Image -->
+          <div class="proof-detail-section" *ngIf="getQRPaymentScreenshotUrl()">
+            <label class="detail-label">Payment Screenshot</label>
+            <div class="screenshot-container">
+              <img [src]="getQRPaymentScreenshotUrl()" alt="QR Payment screenshot" class="proof-image" />
+            </div>
+          </div>
+
+          <!-- Details grid -->
+          <div class="proof-details-grid">
+            <div class="detail-item" *ngIf="selectedOrderPayment?.amount">
+              <span class="detail-key">Amount</span>
+              <span class="detail-value">₹{{ selectedOrderPayment?.amount }}</span>
+            </div>
+            <div class="detail-item" *ngIf="selectedOrderPayment?.manualPaymentSubmittedAt">
+              <span class="detail-key">Submitted</span>
+              <span class="detail-value">
+                {{ selectedOrderPayment?.manualPaymentSubmittedAt | date: 'dd MMM yyyy, HH:mm' }}
+              </span>
+            </div>
+            <div class="detail-item" *ngIf="selectedOrderPayment?.status">
+              <span class="detail-key">Status</span>
+              <span class="detail-value" [ngClass]="'status-' + selectedOrderPayment?.status">
+                {{ selectedOrderPayment?.status | uppercase }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="downloadQRScreenshot()" class="btn btn-primary">📥 Download</button>
+        <button (click)="closeQRProofModal()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     LOGIN TEMPLATE
+════════════════════════════════════════════════════════════════ -->
+<ng-template #loginTemplate>
+  <div class="admin-login-container">
+    <div class="login-form">
+      <div class="login-logo">🔧</div>
+      <h2>Admin Login</h2>
+      <p>Enter your admin credentials to access the dashboard</p>
+      <input type="text" [(ngModel)]="loginId" placeholder="Admin email or phone number" />
+      <input type="password" [(ngModel)]="password" placeholder="Password" (keyup.enter)="loginAsAdmin()" />
+      <button (click)="loginAsAdmin()" [disabled]="!loginId || !password" class="login-btn">
+        🔐 Login as Admin
+      </button>
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </div>
+  </div>
+</ng-template>

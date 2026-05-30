@@ -1,0 +1,29 @@
+<div class="wishlist-container">
+  <h1>My Wishlist</h1>
+
+  <div *ngIf="wishlistItems.length > 0" class="wishlist-content">
+    <div class="wishlist-items">
+      <div *ngFor="let item of wishlistItems" class="wishlist-item" (click)="navigateToProduct(item.product.id)">
+        <div class="item-image">
+          <img [src]="getImageUrl(item.product.images[0])" [alt]="item.product.name">
+        </div>
+        <div class="item-details">
+          <h3>{{ item.product.name }}</h3>
+          <p class="item-description">{{ item.product.description }}</p>
+          <p class="item-price">₹{{ item.product.price }}</p>
+        </div>
+        <div class="item-actions">
+          <button (click)="addToCart(item.product); $event.stopPropagation()" class="add-to-cart-btn">Add to Cart</button>
+          <button (click)="removeFromWishlist(item.product.id); $event.stopPropagation()" class="remove-btn">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="wishlistItems.length === 0" class="empty-wishlist">
+    <div class="empty-icon">❤️</div>
+    <h2>Your wishlist is empty</h2>
+    <p>Add some products to your wishlist!</p>
+    <a routerLink="/products" class="start-shopping">Start Shopping</a>
+  </div>
+</div>

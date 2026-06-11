@@ -1,0 +1,97 @@
+<section class="info-page">
+  <div class="container">
+
+    <div class="page-header">
+      <span>Contact Us</span>
+      <h1>Get in Touch</h1>
+      <p>Have questions? We are here to help you.</p>
+    </div>
+
+    <div class="contact-grid">
+
+      <div class="info-card contact-info">
+        <h2>Contact Information</h2>
+
+        <div class="contact-item">
+          <h3>Email</h3>
+          <p>support&#64;jugzu.shop</p>
+        </div>
+
+        <div class="contact-item">
+          <h3>Website</h3>
+          <p>www.jugzu.shop</p>
+        </div>
+
+        <div class="contact-item">
+          <h3>Support Hours</h3>
+          <p>Monday to Saturday, 10:00 AM - 6:00 PM</p>
+        </div>
+
+        <div class="contact-item">
+          <h3>Customer Support</h3>
+          <p>
+            For order, payment, return, refund, or delivery related queries,
+            contact our support team.
+          </p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h2>Send Message</h2>
+
+        <form (ngSubmit)="submitContact()" #contactForm="ngForm">
+
+          <div class="form-group">
+            <label>Your Name</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="contact.name"
+              placeholder="Enter your name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="contact.email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input
+              type="text"
+              name="phone"
+              [(ngModel)]="contact.phone"
+              placeholder="Enter your phone number"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Message</label>
+            <textarea
+              name="message"
+              [(ngModel)]="contact.message"
+              rows="5"
+              placeholder="Write your message"
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" [disabled]="contactForm.invalid">
+            Submit Message
+          </button>
+
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+</section>

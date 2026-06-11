@@ -1,0 +1,156 @@
+.info-page {
+  background: #f8f9fb;
+  min-height: 100vh;
+  padding: 60px 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 20px;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 40px;
+
+  span {
+    display: inline-block;
+    color: #2563eb;
+    background: #eaf1ff;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 10px;
+  }
+
+  p {
+    color: #6b7280;
+    font-size: 18px;
+  }
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 25px;
+}
+
+.info-card {
+  background: #fff;
+  padding: 40px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+  h2 {
+    color: #111827;
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+}
+
+.contact-item {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 15px;
+
+  h3 {
+    color: #111827;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  p {
+    color: #4b5563;
+    line-height: 1.7;
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.form-group {
+  margin-bottom: 18px;
+
+  label {
+    display: block;
+    color: #111827;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 14px 15px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+
+    &:focus {
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+  }
+
+  textarea {
+    resize: none;
+  }
+}
+
+button {
+  width: 100%;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.3s;
+
+  &:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  &:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .info-page {
+    padding: 40px 0;
+  }
+
+  .page-header h1 {
+    font-size: 30px;
+  }
+
+  .info-card {
+    padding: 25px;
+  }
+}

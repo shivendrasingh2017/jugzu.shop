@@ -44,5 +44,10 @@ export const routes: Routes = [
   {
     path: 'support', loadComponent: () => import('./components/customer-support/customer-support.component').then(m => m.CustomerSupportComponent)
   },
+  {path: 'privacy-policy', loadComponent: () => import('./components/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent) },
+  {path: 'terms-conditions', loadComponent: () => import('./components/terms-conditions/terms-conditions.component').then(m => m.TermsConditionsComponent) },
+  {path: 'refund-policy', loadComponent: () => import('./components/refund-policy/refund-policy.component').then(m => m.RefundPolicyComponent) },
+  {path: 'about', loadComponent: () => import('./components/about/about.component').then(m => m.AboutComponent) },
+  {path: 'contact', loadComponent: () => import('./components/contact/contact.component').then(m => m.ContactComponent) },
   { path: '**', redirectTo: '' }
 ];
